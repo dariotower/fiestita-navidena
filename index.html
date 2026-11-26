@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#981f32">
+<meta name="description" content="Papá Noel te invita a la fiestita. Confirmá tu asistencia.">
+<title>Papá Noel te invita a la fiestita</title>
+<style>
+:root{color-scheme:light;--red:#951f32;--red-dark:#76182a;--green:#123d31;--ink:#25241d;--paper:#fff9e9;--line:#d8cbb4}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;padding:clamp(14px,4.4vw,70px);font:1rem/1.55 system-ui,sans-serif;color:var(--ink);background:#123d31 radial-gradient(ellipse at 30% 0%,#245343,transparent 70%)}
+.postcard{width:min(100%,71rem);display:grid;grid-template-columns:1.15fr 1fr;border:1px solid #f7e5b4;border-radius:12px;overflow:hidden;box-shadow:0 28px 76px #061a1590}
+.cover{position:relative;isolation:isolate;min-width:0;min-height:36rem;display:grid;align-content:center;padding:clamp(2rem,5.6vw,5rem);background:radial-gradient(ellipse at 36% 36%,#b43141,transparent 70%),var(--red);color:var(--paper)}
+.cover::before{content:"";position:absolute;inset:16px;border:1px solid #f1d1958a;outline:1px solid #f1d19360;outline-offset:-6px;border-radius:3px;pointer-events:none}
+.cover::after{content:"";position:absolute;z-index:-1;inset:0;opacity:.24;pointer-events:none;background-image:radial-gradient(#ffd9bc 0.6px,transparent .8px);background-size:5px 5px}
+.cover-content{position:relative}
+.star{position:absolute;color:#f6ce82;line-height:1;user-select:none}
+.star.one{top:9%;left:10%;font-size:2.5rem}
+.star.two{right:11%;top:16%;font-size:3.3rem}
+.star.three{bottom:12%;left:48%;font-size:1.8rem}
+.star.four{right:6%;bottom:22%;font-size:1.55rem}
+h1,h2,p{margin:0}
+h1,h2{font-family:Georgia,'Times New Roman',serif}
+h1{font-size:clamp(3.4rem,7.4vw,7rem);line-height:.89;letter-spacing:-.075em;font-weight:700}
+h1 span{display:block;color:#ffe3a6;font-weight:400;font-style:italic;margin-top:.07em}
+.cover p{font-size:clamp(1.12rem,2.1vw,1.53rem);margin-top:1.55rem;max-width:13em}
+.date{position:absolute;right:11%;bottom:8%;width:5.35rem;aspect-ratio:1;display:grid;place-content:center;text-align:center;line-height:1;transform:rotate(10deg);border:3px double #f6ce82;border-radius:50%;color:#ffe3a6}
+.date strong{font:700 2.05rem/.95 Georgia,serif}
+.date span{font-size:.69rem;font-weight:800;letter-spacing:.15em;margin-top:.22rem}
+.panel{position:relative;display:grid;align-content:center;min-width:0;background:var(--paper);padding:clamp(1.65rem,4.2vw,3.8rem)}
+.panel::before{content:"";position:absolute;top:0;left:0;right:0;height:6px;background:repeating-linear-gradient(125deg,var(--green) 0 14px,var(--paper) 14px 22px,var(--red) 22px 36px,var(--paper) 36px 44px)}
+h2{color:var(--green);font-size:clamp(2.15rem,4vw,3.45rem);line-height:1;letter-spacing:-.055em}
+.intro{margin-top:.8rem;color:#4b473e;max-width:29ch}
+form{margin-top:1.65rem}
+label,legend{font-weight:700}
+input[type=text]{display:block;width:100%;min-height:3rem;margin-top:.36rem;padding:.67rem .8rem;color:var(--ink);border:1px solid var(--line);border-radius:6px;background:#fffcf3;font:inherit}
+fieldset{border:0;margin:1.1rem 0 1.45rem;padding:0;min-width:0}
+legend{padding:0 0 .36rem}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}
+.choice{display:flex;align-items:center;gap:.48rem;min-height:3rem;padding:.6rem .62rem;border:1px solid var(--line);border-radius:6px;font-size:.94rem;background:#fffcf3;cursor:pointer}
+.choice:has(:checked){border-color:var(--green);background:#e6eddf;color:var(--green)}
+input[type=radio]{flex:none;margin:0;accent-color:var(--green);width:1.03rem;height:1.03rem}
+button{width:100%;min-height:3.2rem;border:0;border-radius:6px;padding:.7rem 1rem;font:inherit;font-weight:800;background:var(--red);color:#fff9ec;cursor:pointer}
+button:hover{background:var(--red-dark)}
+:focus-visible{outline:3px solid #236753;outline-offset:3px}
+@media(max-width:760px){
+.postcard{max-width:33rem;grid-template-columns:1fr}
+.cover{min-height:22.5rem;padding:2.6rem 2.25rem 4.25rem}
+h1{font-size:clamp(3.35rem,12vw,5.6rem)}
+.star.one{font-size:1.45rem;top:6.5%}
+.star.two{font-size:2.2rem}
+.star.three{bottom:8%;font-size:1.2rem}
+.star.four{bottom:30%;font-size:1rem}
+.date{width:4.15rem;right:10%;bottom:8%}
+.date strong{font-size:1.65rem}
+.date span{font-size:.61rem}
+.panel{padding-top:2.15rem;padding-bottom:2.15rem}
+}
+</style>
+</head>
+<body>
+<main class="postcard">
+<section class="cover" aria-labelledby="titulo">
+<span class="star one" aria-hidden="true">✦</span><span class="star two" aria-hidden="true">✷</span><span class="star three" aria-hidden="true">✷</span><span class="star four" aria-hidden="true">✦</span>
+<div class="cover-content">
+<h1 id="titulo">Papá Noel <span>te invita</span></h1>
+<p>¡A la fiestita!</p>
+</div>
+<time class="date" datetime="2026-12-24" aria-label="24 de diciembre"><strong>24</strong><span>DIC</span></time>
+</section>
+<section class="panel" aria-labelledby="confirmar">
+<h2 id="confirmar">¿Te sumás?</h2>
+<p class="intro">Contanos si vas a venir así podemos organizarnos.</p>
+<form method="post" action="https://docs.google.com/forms/d/e/1FAIpQLSc41VX4fqN3v97TATVCgIGD3j07twRmMYd2VPRU7HPwRYg8Gg/formResponse">
+<input type="hidden" name="fvv" value="1">
+<input type="hidden" name="pageHistory" value="0">
+<label for="nombre">Nombre</label>
+<input id="nombre" name="entry.1298388170" type="text" autocomplete="name" placeholder="Escribí tu nombre" maxlength="150" pattern=".*\S.*" required>
+<fieldset>
+<legend>Confirmación</legend>
+<div class="choices">
+<label class="choice"><input type="radio" name="entry.91820663" value="Sí, voy" required> Sí, voy</label>
+<label class="choice"><input type="radio" name="entry.91820663" value="No puedo ir" required> No puedo ir</label>
+</div>
+</fieldset>
+<button type="submit">Enviar mi respuesta</button>
+</form>
+</section>
+</main>
+</body>
+</html>
