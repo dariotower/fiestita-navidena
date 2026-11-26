@@ -57,6 +57,15 @@ h1{font-size:clamp(3.35rem,12vw,5.6rem)}
 .date span{font-size:.61rem}
 .panel{padding-top:2.15rem;padding-bottom:2.15rem}
 }
+
+dialog{position:relative;width:min(calc(100% - 2rem),29rem);max-width:none;overflow:hidden;margin:auto;border:1px solid #f7e5b4;border-radius:12px;padding:2.25rem clamp(1.25rem,6vw,2.5rem) 1.85rem;text-align:center;background:var(--paper);color:var(--ink);box-shadow:0 26px 70px #061a1580}
+dialog::before{content:"";position:absolute;top:0;left:0;right:0;height:6px;background:repeating-linear-gradient(125deg,var(--green) 0 14px,var(--paper) 14px 22px,var(--red) 22px 36px,var(--paper) 36px 44px)}
+dialog::backdrop{background:#092b24bd}
+.dialog-stamp{display:grid;place-items:center;width:3.1rem;aspect-ratio:1;margin:0 auto 1rem;border-radius:50%;background:var(--red);border:3px double #f6ce82;color:#ffe3a6;font-size:1.45rem;transform:rotate(-10deg)}
+dialog h2{font-size:clamp(2.2rem,7vw,3.1rem)}
+dialog p{margin:.75rem 0 1.25rem;overflow-wrap:anywhere}
+button:disabled{cursor:default;opacity:.72}
+.send-error{margin-top:.75rem;color:var(--red-dark)}
 </style>
 </head>
 <body>
@@ -72,7 +81,7 @@ h1{font-size:clamp(3.35rem,12vw,5.6rem)}
 <section class="panel" aria-labelledby="confirmar">
 <h2 id="confirmar">¿Te sumás?</h2>
 <p class="intro">Contanos si vas a venir así podemos organizarnos.</p>
-<form method="post" action="https://docs.google.com/forms/d/e/1FAIpQLSc41VX4fqN3v97TATVCgIGD3j07twRmMYd2VPRU7HPwRYg8Gg/formResponse">
+<form id="confirmacion-form" method="post" action="https://docs.google.com/forms/d/e/1FAIpQLSc41VX4fqN3v97TATVCgIGD3j07twRmMYd2VPRU7HPwRYg8Gg/formResponse">
 <input type="hidden" name="fvv" value="1">
 <input type="hidden" name="pageHistory" value="0">
 <label for="nombre">Nombre</label>
@@ -85,8 +94,65 @@ h1{font-size:clamp(3.35rem,12vw,5.6rem)}
 </div>
 </fieldset>
 <button type="submit">Enviar mi respuesta</button>
+<p class="send-error" id="error-envio" role="alert" hidden>No pudimos enviar tu respuesta. Probá de nuevo.</p>
 </form>
 </section>
 </main>
+
+<dialog id="respuesta" aria-labelledby="respuesta-titulo" aria-describedby="respuesta-texto">
+  <span class="dialog-stamp" aria-hidden="true">✦</span>
+  <h2 id="respuesta-titulo">¡Gracias!</h2>
+  <p id="respuesta-texto">Tu confirmación fue enviada.</p>
+  <form method="dialog">
+    <button type="submit" autofocus>Cerrar</button>
+  </form>
+</dialog>
+<script>
+const confirmationForm = document.querySelector('#confirmacion-form');
+const confirmationDialog = document.querySelector('#respuesta');
+const submitButton = confirmationForm.querySelector('button[type="submit"]');
+const sendError = document.querySelector('#error-envio');
+let submitting = false;
+let sent = false;
+
+confirmationForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (submitting || sent) return;
+
+  const fields = new FormData(confirmationForm);
+  const nameField = confirmationForm.querySelector('#nombre');
+  const name = nameField.value.trim();
+  fields.set(nameField.name, name);
+  const attending = fields.get('entry.91820663') === 'Sí, voy';
+
+  submitting = true;
+  submitButton.disabled = true;
+  submitButton.textContent = 'Enviando…';
+  sendError.hidden = true;
+
+  try {
+    await fetch(confirmationForm.action, {
+      method: 'POST',
+      mode: 'no-cors',
+      credentials: 'omit',
+      body: new URLSearchParams(fields)
+    });
+  } catch {
+    submitting = false;
+    submitButton.disabled = false;
+    submitButton.textContent = 'Enviar mi respuesta';
+    sendError.hidden = false;
+    return;
+  }
+
+  sent = true;
+  submitting = false;
+  submitButton.textContent = 'Respuesta enviada';
+  confirmationDialog.querySelector('p').textContent = attending
+    ? '¡Nos vemos en la fiestita, ' + name + '!'
+    : 'Gracias por avisar, ' + name + '.';
+  confirmationDialog.showModal();
+});
+</script>
 </body>
 </html>
