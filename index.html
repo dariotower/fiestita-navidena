@@ -83,13 +83,6 @@ button:disabled{cursor:default;opacity:.72}
 .acciones #volver{width:auto;color:var(--green);background:transparent;border:1px solid var(--line)}
 .acciones #volver:hover{background:#e6eddf}
 .panel:has(#paso-canasta:not([hidden])) form{margin-top:0}
-.music-link{display:inline-block;margin-top:.85rem;color:#ffe3a6;font-weight:700;text-underline-offset:.22em}
-.cover .music-link:focus-visible{outline-color:#ffe3a6}
-.soundtrack{width:min(100%,35rem);margin:1rem auto 0;padding:clamp(.75rem,4vw,1.4rem);border:1px solid #f7e5b4;border-radius:12px;background:var(--paper)}
-.soundtrack h2{font-size:clamp(1.5rem,4vw,2.1rem)}
-.soundtrack p{margin:.4rem 0 .75rem}
-.soundtrack a{color:var(--green);text-underline-offset:.2em}
-.soundtrack iframe{display:block;width:100%;min-height:200px;height:auto;aspect-ratio:16/9;border:0;border-radius:6px;background:#161a17}
 </style>
 </head>
 <body>
@@ -99,7 +92,6 @@ button:disabled{cursor:default;opacity:.72}
 <div class="cover-content">
 <h1 id="titulo">Papá Noel <span>te invita</span></h1>
 <p>¡A la fiestita en casa de Bobe!</p>
-<a class="music-link" href="#musica">Escuchar a Mariah Carey</a>
 </div>
 <time class="date" datetime="2026-12-24" aria-label="24 de diciembre"><strong>24</strong><span>DIC</span></time>
 </section>
@@ -149,11 +141,7 @@ button:disabled{cursor:default;opacity:.72}
 </form>
 </section>
 </main>
-<section class="soundtrack" id="musica" aria-labelledby="musica-titulo">
-<h2 id="musica-titulo">Música de Navidad</h2>
-<p><a href="https://www.youtube.com/watch?v=yXQViqx6GMY" target="_blank" rel="noopener noreferrer">All I Want for Christmas Is You · Mariah Carey</a></p>
-<iframe id="reproductor-navideno" width="560" height="315" title="All I Want for Christmas Is You, video oficial de Mariah Carey" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-</section>
+<audio id="musica-de-fondo" src="navidad.mp3" preload="none" autoplay loop></audio>
 
 <dialog id="respuesta" aria-labelledby="respuesta-titulo" aria-describedby="respuesta-texto">
   <span class="dialog-stamp" aria-hidden="true">✦</span>
@@ -164,18 +152,25 @@ button:disabled{cursor:default;opacity:.72}
   </form>
 </dialog>
 <script>
-const musicFrame = document.querySelector('#reproductor-navideno');
-const musicUrl = 'https://www.youtube-nocookie.com/embed/yXQViqx6GMY?playsinline=1';
-if ('IntersectionObserver' in window) {
-  const musicObserver = new IntersectionObserver((entries, observer) => {
-    if (entries[0].intersectionRatio < 0.55) return;
-    musicFrame.src = musicUrl + '&autoplay=1';
-    observer.disconnect();
-  }, { threshold: 0.55 });
-  musicObserver.observe(musicFrame);
-} else {
-  musicFrame.src = musicUrl;
+const backgroundMusic = document.querySelector('#musica-de-fondo');
+
+function tryBackgroundMusic() {
+  backgroundMusic.play().catch(() => {
+    // Browsers may require a tap or key press before allowing audible playback.
+  });
 }
+
+function removeMusicFallback() {
+  document.removeEventListener('pointerup', tryBackgroundMusic);
+  document.removeEventListener('click', tryBackgroundMusic);
+  document.removeEventListener('keydown', tryBackgroundMusic);
+}
+
+backgroundMusic.addEventListener('playing', removeMusicFallback, { once: true });
+document.addEventListener('pointerup', tryBackgroundMusic);
+document.addEventListener('click', tryBackgroundMusic);
+document.addEventListener('keydown', tryBackgroundMusic);
+tryBackgroundMusic();
 
 const confirmationForm = document.querySelector('#confirmacion-form');
 const confirmationDialog = document.querySelector('#respuesta');
