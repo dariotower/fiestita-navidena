@@ -66,6 +66,16 @@ dialog h2{font-size:clamp(2.2rem,7vw,3.1rem)}
 dialog p{margin:.75rem 0 1.25rem;overflow-wrap:anywhere}
 button:disabled{cursor:default;opacity:.72}
 .send-error{margin-top:.75rem;color:var(--red-dark)}
+[hidden]{display:none!important}
+.canasta-campo{margin-top:1.15rem}
+.canasta-categorias{margin:0 0 1rem}
+.canasta-categorias input{flex:none;margin:0;accent-color:var(--green);width:1.03rem;height:1.03rem}
+@media(max-width:360px){.canasta-categorias .choices{grid-template-columns:1fr}}
+.canasta-aclaraciones{margin:.85rem 0 1.3rem;padding-left:1.15rem;color:#4b473e;font-size:.94rem}
+.acciones{display:flex;gap:.65rem}
+.acciones #volver{width:auto;color:var(--green);background:transparent;border:1px solid var(--line)}
+.acciones #volver:hover{background:#e6eddf}
+.panel:has(#paso-canasta:not([hidden])) form{margin-top:0}
 </style>
 </head>
 <body>
@@ -84,6 +94,7 @@ button:disabled{cursor:default;opacity:.72}
 <form id="confirmacion-form" method="post" action="https://docs.google.com/forms/d/e/1FAIpQLSc41VX4fqN3v97TATVCgIGD3j07twRmMYd2VPRU7HPwRYg8Gg/formResponse">
 <input type="hidden" name="fvv" value="1">
 <input type="hidden" name="pageHistory" value="0">
+<div id="paso-asistencia">
 <label for="nombre">Nombre</label>
 <input id="nombre" name="entry.1298388170" type="text" autocomplete="name" placeholder="Escribí tu nombre" maxlength="150" pattern=".*\S.*" required>
 <fieldset>
@@ -93,7 +104,32 @@ button:disabled{cursor:default;opacity:.72}
 <label class="choice"><input type="radio" name="entry.91820663" value="No puedo ir" required> No puedo ir</label>
 </div>
 </fieldset>
-<button type="submit">Enviar mi respuesta</button>
+</div>
+<div id="paso-canasta" hidden>
+<h2 id="titulo-canasta" tabindex="-1">A la canasta</h2>
+<div class="canasta-campo">
+<fieldset class="canasta-categorias" aria-describedby="error-categorias">
+<legend>La celebración es a la canasta. ¿Qué traés vos?</legend>
+<div class="choices">
+<label class="choice"><input type="checkbox" value="Bebidas con alcohol"> Bebidas con alcohol</label>
+<label class="choice"><input type="checkbox" value="Bebidas sin alcohol"> Bebidas sin alcohol</label>
+<label class="choice"><input type="checkbox" value="Comida"> Comida</label>
+<label class="choice"><input type="checkbox" value="Postre"> Postre</label>
+</div>
+<p class="send-error" id="error-categorias" role="alert" hidden>Marcá al menos una opción.</p>
+</fieldset>
+<label for="aporte">¿Qué vas a traer?</label>
+<input id="aporte" type="text" name="entry.1234789113" maxlength="200" pattern=".*\S.*" placeholder="Por ejemplo, ensalada rusa y limonada" aria-describedby="canasta-aclaraciones" disabled>
+<ul class="canasta-aclaraciones" id="canasta-aclaraciones">
+<li>Las mascotas no cuentan como aporte.</li>
+<li>Pupy helado tampoco.</li>
+</ul>
+</div>
+</div>
+<div class="acciones">
+<button id="volver" type="button" hidden>Volver</button>
+<button type="submit">Continuar</button>
+</div>
 <p class="send-error" id="error-envio" role="alert" hidden>No pudimos enviar tu respuesta. Probá de nuevo.</p>
 </form>
 </section>
@@ -112,6 +148,47 @@ const confirmationForm = document.querySelector('#confirmacion-form');
 const confirmationDialog = document.querySelector('#respuesta');
 const submitButton = confirmationForm.querySelector('button[type="submit"]');
 const sendError = document.querySelector('#error-envio');
+const nameField = document.querySelector('#nombre');
+const contributionField = document.querySelector('#aporte');
+const attendanceStep = document.querySelector('#paso-asistencia');
+const basketStep = document.querySelector('#paso-canasta');
+const basketTitle = document.querySelector('#titulo-canasta');
+const attendanceTitle = document.querySelector('#confirmar');
+const attendanceIntro = document.querySelector('.intro');
+const panel = document.querySelector('.panel');
+const backButton = document.querySelector('#volver');
+const attendanceGroup = attendanceStep.querySelector('fieldset');
+const categories = [...basketStep.querySelectorAll('input[type="checkbox"]')];
+const categoryError = document.querySelector('#error-categorias');
+basketStep.addEventListener('change', () => { categoryError.hidden = true; });
+
+function isAttending() {
+  return confirmationForm.elements.namedItem('entry.91820663').value === 'Sí, voy';
+}
+
+function showBasket(visible) {
+  attendanceStep.hidden = visible;
+  attendanceTitle.hidden = visible;
+  attendanceIntro.hidden = visible;
+  basketStep.hidden = !visible;
+  backButton.hidden = !visible;
+  contributionField.disabled = !visible;
+  contributionField.required = visible;
+  sendError.hidden = true;
+  categoryError.hidden = true;
+  panel.setAttribute('aria-labelledby', visible ? 'titulo-canasta' : 'confirmar');
+  submitButton.textContent = !visible && isAttending() ? 'Continuar' : 'Enviar mi respuesta';
+  if (visible) basketTitle.focus();
+  else confirmationForm.querySelector('input[type="radio"]:checked')?.focus();
+}
+
+backButton.addEventListener('click', () => showBasket(false));
+attendanceGroup.addEventListener('change', () => {
+  submitButton.textContent = isAttending() ? 'Continuar' : 'Enviar mi respuesta';
+});
+contributionField.addEventListener('input', () => contributionField.setCustomValidity(''));
+submitButton.textContent = isAttending() ? 'Continuar' : 'Enviar mi respuesta';
+
 let submitting = false;
 let sent = false;
 
@@ -119,15 +196,37 @@ confirmationForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (submitting || sent) return;
 
+  const attending = isAttending();
+  if (attending && basketStep.hidden) {
+    showBasket(true);
+    return;
+  }
+
   const fields = new FormData(confirmationForm);
-  const nameField = confirmationForm.querySelector('#nombre');
   const name = nameField.value.trim();
   fields.set(nameField.name, name);
-  const attending = fields.get('entry.91820663') === 'Sí, voy';
+
+  if (attending) {
+    const selected = categories.filter((category) => category.checked);
+    if (!selected.length) {
+      categoryError.hidden = false;
+      categories[0].focus();
+      return;
+    }
+    const contribution = contributionField.value.trim();
+    const normalized = contribution.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+    if (/\bmascotas?\b|\bpupy[\s-]+helado\b|\bhelado[\s-]+pupy\b/u.test(normalized)) {
+      contributionField.setCustomValidity('Elegí otro aporte para la canasta.');
+      contributionField.reportValidity();
+      return;
+    }
+    fields.set(contributionField.name, selected.map((category) => category.value).join(', ') + ' — ' + contribution);
+  }
 
   submitting = true;
   submitButton.disabled = true;
   submitButton.textContent = 'Enviando…';
+  backButton.disabled = true;
   sendError.hidden = true;
 
   try {
@@ -140,6 +239,7 @@ confirmationForm.addEventListener('submit', async (event) => {
   } catch {
     submitting = false;
     submitButton.disabled = false;
+    backButton.disabled = false;
     submitButton.textContent = 'Enviar mi respuesta';
     sendError.hidden = false;
     return;
@@ -148,6 +248,7 @@ confirmationForm.addEventListener('submit', async (event) => {
   sent = true;
   submitting = false;
   submitButton.textContent = 'Respuesta enviada';
+  backButton.hidden = true;
   confirmationDialog.querySelector('p').textContent = attending
     ? '¡Nos vemos en la fiestita, ' + name + '!'
     : 'Gracias por avisar, ' + name + '.';
